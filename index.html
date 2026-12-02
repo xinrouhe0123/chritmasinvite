@@ -213,7 +213,7 @@ function render(now) {
   BG.forEach((b, i) => { bgd[i].style.transform = `translate(${b.x * W + Math.sin(t * .5 + b.p) * 10}px,${((b.y * (H + 20) + t * b.v) % (H + 20)) - 10}px)`; });
 }
 requestAnimationFrame(render);
-cover.addEventListener('click', () => { if (openAt !== null) return; openAt = performance.now() / 1000; startMusic(); chime(); cover.setAttribute('aria-label', '贺卡已打开'); });
+cover.addEventListener('click', () => { if (openAt !== null) return; openAt = performance.now() / 1000; kick(); chime(); cover.setAttribute('aria-label', '贺卡已打开'); });
 $('#replay').onclick = () => { openAt = null; $('#replay').classList.remove('on'); };
 
 /* ======================= 音乐播放（一般不用改） ======================= */
@@ -237,27 +237,37 @@ function sched() {
     if (mi >= MEL.length) { mi = 0; cb = 0; nt += BEAT * 4; }
   }
 }
+function ensureAC() {
+  if (AC) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = MUSIC_URL ? .7 : MUSIC_VOLUME; bus.connect(AC.destination); } catch (e) { }
+}
 function startMusic() {
-  if (AC || audioEl) return;
   try {
     if (MUSIC_URL) {
-      audioEl = new Audio(MUSIC_URL); audioEl.loop = true; audioEl.volume = MUSIC_VOLUME; audioEl.play().catch(() => { });
-      AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = .7; bus.connect(AC.destination);
+      if (!audioEl) { audioEl = new Audio(MUSIC_URL); audioEl.loop = true; audioEl.volume = MUSIC_VOLUME; audioEl.preload = 'auto'; }
+      if (!musicOn) audioEl.play().then(() => { musicOn = true; $('#music').classList.add('on'); }).catch(() => { });
     } else {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
-      bus = AC.createGain(); bus.gain.value = MUSIC_VOLUME;
+      if (musicOn) return;
+      ensureAC(); if (!AC) return;
       const dl = AC.createDelay(), fb = AC.createGain(); dl.delayTime.value = .27; fb.gain.value = .3;
-      bus.connect(AC.destination); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(AC.destination);
-      nt = AC.currentTime + .5; setInterval(sched, 150);
+      bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(AC.destination);
+      nt = AC.currentTime + .5; setInterval(sched, 150); musicOn = true; $('#music').classList.add('on');
     }
-    AC.resume(); musicOn = true; const m = $('#music'); m.style.display = 'block'; m.classList.add('on');
+    ensureAC(); if (AC) AC.resume();
   } catch (e) { }
 }
+// 一打开就先试着播放；被浏览器挡住的话，第一次碰屏幕任何地方就开始
+$('#music').style.display = 'block';
+startMusic();
+let userStopped = false;
+const kick = () => { if (!userStopped) startMusic(); };
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, kick, { passive: true }));
 function chime() { if (!AC || !musicOn) return; const t = AC.currentTime; [2093, 2637, 3136].forEach((f, i) => bell(f, t + i * .06, .06, 1.5)); }
-$('#music').onclick = () => {
-  musicOn = !musicOn; $('#music').classList.toggle('on', musicOn);
-  if (audioEl) musicOn ? audioEl.play().catch(() => { }) : audioEl.pause();
-  if (bus) bus.gain.value = musicOn ? (MUSIC_URL ? .7 : MUSIC_VOLUME) : 0;
+$('#music').addEventListener('pointerdown', e => e.stopPropagation());
+$('#music').onclick = e => {
+  e.stopPropagation();
+  if (musicOn) { userStopped = true; musicOn = false; $('#music').classList.remove('on'); if (audioEl) audioEl.pause(); if (bus) bus.gain.value = 0; }
+  else { userStopped = false; if (bus) bus.gain.value = MUSIC_URL ? .7 : MUSIC_VOLUME; startMusic(); }
 };
 }
 </script>
