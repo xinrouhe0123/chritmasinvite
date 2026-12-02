@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>圣诞小聚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: light, playful, hand-doodled
+   IDEA: a greige paper card with marker-drawn trees that draw themselves
+   PICTURE: four scribble trees (spiral, hatched, zigzag, loops), chalk snow, scattered dots
+   COLOUR/TYPE: greige paper, rust red, pine green, mustard, cocoa; Gaegu + ZCOOL KuaiLe + Noto Sans SC
+   LAYOUT: card opens like a book; phone zooms to the right page, desktop shows the spread */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#d9d2c6;-webkit-tap-highlight-color:transparent}
+#frame{position:fixed;inset:0;overflow:hidden;background:radial-gradient(75% 55% at 50% 42%,#e6e0d6 0%,#d9d2c6 65%,#cbc3b5 100%);perspective:1800px}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d}
+.book{position:relative;width:360px;height:486px;transform-style:preserve-3d}
+.page{position:absolute;inset:0;background:#efebe4;border-radius:6px;box-shadow:0 16px 30px rgba(80,60,40,.18),0 2px 4px rgba(80,60,40,.12)}
+.page svg,.face svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border-radius:6px}
+.cover{position:absolute;left:0;top:0;width:360px;height:486px;padding:0;transform-origin:0 50%;transform-style:preserve-3d;border:0;background:none;cursor:pointer;display:block}
+.cover:focus-visible{outline:3px dashed #b5452e;outline-offset:6px}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#efebe4;border-radius:6px;box-shadow:0 16px 30px rgba(80,60,40,.18),0 2px 4px rgba(80,60,40,.12)}
+.back{transform:rotateY(180deg)}
+.paper{position:absolute;inset:0;border-radius:6px;pointer-events:none;opacity:.55;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .35  0 0 0 0 .3  0 0 0 .1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>")}
+.tx{position:absolute;left:0;right:0;text-align:center;color:#4a3a30}
+.hand-en{font-family:'Gaegu',cursive;font-weight:700}
+.caps{font:500 12.5px/1 'Noto Sans SC',sans-serif;letter-spacing:.14em;color:#b5452e}
+.zh{font-family:'ZCOOL KuaiLe',sans-serif}
+.in .tx{opacity:0}
+#hand{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2.5px solid #3a2f2a;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+#ripple{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid rgba(255,255,255,.95);opacity:0;pointer-events:none}
+#hint{position:absolute;left:0;right:0;text-align:center;font:700 19px 'Gaegu',cursive;letter-spacing:.08em;color:#8a6a55;pointer-events:none;opacity:0}
+.dot{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none}
+.ui{position:fixed;z-index:5;min-width:44px;height:44px;border-radius:999px;border:1.5px solid rgba(122,84,64,.45);background:rgba(239,235,228,.85);color:#7a5440;font:500 15px 'Noto Sans SC',sans-serif;cursor:pointer;padding:0 16px}
+.ui:focus-visible{outline:2px solid #b5452e;outline-offset:2px}
+#music{top:max(14px,env(safe-area-inset-top));right:14px;padding:0;width:44px;font-size:18px;display:none}
+#music.on{animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#replay{left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 1s}
+#replay.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){#music.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="dots"></div>
+  <div id="cam">
+    <div class="book">
+      <div class="page in" id="inside">
+        <div class="paper"></div>
+        <svg id="svgRight" viewBox="0 0 360 486"></svg>
+        <div class="tx zh" data-k="0" style="top:60px;font-size:38px;color:#b5452e;letter-spacing:6px" id="tTitle"></div>
+        <div class="tx hand-en" data-k="1" style="top:106px;font-size:25px;color:#2f5e3a" id="tEn"></div>
+        <div class="tx hand-en" data-k="2" style="top:142px;font-size:40px" id="tDate"></div>
+        <div class="tx" data-k="3" style="top:192px;font:500 15.5px 'Noto Sans SC',sans-serif" id="tTime"></div>
+        <div class="tx caps" data-k="4" style="top:244px">DRESS CODE</div>
+        <div class="tx zh" data-k="5" style="top:312px;font-size:17px" id="tColors"></div>
+        <div class="tx zh" data-k="6" style="top:368px;font-size:21px" id="tGift"></div>
+        <div class="tx" data-k="7" style="top:402px;font:400 13px 'Noto Sans SC',sans-serif;color:#6b5a4c" id="tGift2"></div>
+        <div class="tx hand-en" data-k="8" style="top:430px;font-size:24px;color:#b5452e" id="tEnd"></div>
+      </div>
+      <button class="cover" id="cover" aria-label="点开贺卡">
+        <div class="face front">
+          <div class="paper"></div>
+          <svg id="svgCover" viewBox="0 0 360 486"></svg>
+          <div class="tx hand-en" style="top:72px;font-size:44px;color:#b5452e;letter-spacing:.02em;white-space:nowrap">Merry Christmas</div>
+          <div class="tx caps" style="top:150px;line-height:2">YOU'RE INVITED<br>TO OUR LITTLE<br>CHRISTMAS PARTY!</div>
+        </div>
+        <div class="face back">
+          <div class="paper"></div>
+          <svg id="svgLeft" viewBox="0 0 360 486"></svg>
+          <div class="tx caps" style="top:352px;line-height:2">DON'T FORGET<br>TO BRING YOUR GIFT!</div>
+          <div class="tx hand-en" style="top:414px;font-size:24px;color:#7a5440" id="tTo"></div>
+        </div>
+      </button>
+    </div>
+  </div>
+  <div id="ripple"></div>
+  <div id="hand"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-.5V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-4-2l-3-4.2a1.5 1.5 0 0 1 2.4-1.8L9 14" fill="#fff" stroke="#3a2f2a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <p id="hint">tap to open ~</p>
+</div>
+<button class="ui" id="music" aria-label="音乐开关">♪</button>
+<button class="ui" id="replay">再看一次</button>
+
+<script>
+{
+/* ======================= 内容：改这里 ======================= */
+const CONFIG = {
+  to: '你',
+  title: '圣诞小聚',
+  en: 'Christmas Party',
+  date: '12.14', week: '周一',
+  timePlace: '晚上 7:00 · 我家',
+  colors: ['青', '红', '白', '棕'],
+  gift: '交换礼物 RM40 以内',
+  gift2: '一人一份 · 自己包装好 · 当天抽签',
+  end: 'see you there ♥'
+};
+
+/* ======================= 音乐：改这里 =======================
+   把你的 mp3 和这个 index.html 放在 GitHub 同一个文件夹，
+   然后把下面改成文件名，例如：const MUSIC_URL = 'christmas-song.mp3';
+   留空 ''  = 用内置的八音盒《We Wish You a Merry Christmas》
+   MUSIC_VOLUME：0 到 1，越大越响                                    */
+const MUSIC_URL = 'Last Christmas';
+const MUSIC_VOLUME = 0.8;
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+$('#tTitle').textContent = CONFIG.title; $('#tEn').textContent = CONFIG.en;
+$('#tDate').textContent = CONFIG.date + ' '; const wk = document.createElement('span'); wk.className = 'zh'; wk.style.cssText = 'font-size:20px;font-weight:400;margin-left:4px'; wk.textContent = CONFIG.week; $('#tDate').append(wk);
+$('#tTime').textContent = CONFIG.timePlace; $('#tGift').textContent = CONFIG.gift; $('#tGift2').textContent = CONFIG.gift2; $('#tEnd').textContent = CONFIG.end; $('#tTo').textContent = 'To ' + CONFIG.to;
+$('#tColors').innerHTML = CONFIG.colors.map((c, i) => `<span style="position:absolute;left:${84 + i * 64}px;width:40px;margin-left:-20px"></span>`).join('');
+[...$('#tColors').children].forEach((s, i) => s.textContent = CONFIG.colors[i]);
+
+/* ---------- 手绘线条生成 ---------- */
+let seed = 21; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, J = a => (R() - .5) * 2 * a;
+const RUST = '#b5452e', PINE = '#2f5e3a', GREEN = '#3f6f3a', MUST = '#d9a43a', BROWN = '#7a5440', TEAL = '#2f6b62';
+const P = (d, c, w, extra = '') => `<path class="dr" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+function star(x, y, r, c, w = 2.2) { let d = ''; for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr + J(.6)).toFixed(1) + ' ' + (y + Math.sin(a) * rr + J(.6)).toFixed(1); } return P(d, c, w); }
+function spiralTree(cx, base, h, w, c) {
+  let d = '', n = 220, turns = 9;
+  for (let i = 0; i <= n; i++) { const t = i / n, a = t * turns * 6.283, hw = (1 - t) * w + 2, y = base - t * h + Math.sin(a) * hw * .16; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * hw + J(1)).toFixed(1) + ' ' + y.toFixed(1); }
+  return P(`M${cx} ${base + 14} L${cx + J(1)} ${base - h * .1}`, c, 2) + P(d, c, 2) + star(cx, base - h - 6, 9, MUST, 2.4);
+}
+function hatchTree(cx, base, h, w, c) {
+  let out = P(`M${cx - 2} ${base + 22} L${cx - 2} ${base - 4} M${cx + 3} ${base + 22} L${cx + 3} ${base - 4}`, MUST, 4);
+  const tiers = [[.0, .36, .45], [.26, .66, .72], [.55, 1, 1]];
+  for (const [a, b, ww] of tiers) {
+    const ty = base - h + a * h, by = base - h + b * h, hw = w * ww; let d = '';
+    for (let k = 0; k <= 15; k++) { const t = k / 15, y = ty + (by - ty) * t, half = hw * t; d += (k ? 'L' : 'M') + (cx + (k % 2 ? half : -half) + J(3)).toFixed(1) + ' ' + (y + (k % 2 ? -4 : 4) + J(2)).toFixed(1); }
+    out += P(d, c, 5.5);
+  }
+  return out + star(cx, base - h - 10, 10, RUST, 2.4);
+}
+function zigTree(cx, base, h, w, c) {
+  let d = '', n = 13;
+  for (let k = 0; k <= n; k++) { const t = k / n, y = base - h + t * h, half = w * t + 3; d += (k ? 'L' : 'M') + (cx + (k % 2 ? half : -half) + J(2)).toFixed(1) + ' ' + (y + J(1.5)).toFixed(1); }
+  return P(`M${cx} ${base + 18} L${cx} ${base}`, '#8a8580', 4) + P(d, c, 2.6) + star(cx, base - h - 8, 9, MUST, 2.4);
+}
+function loopTree(cx, base, h, w, c) {
+  let out = P(`M${cx} ${base + 18} L${cx} ${base - 4}`, c, 3.5);
+  const rows = 9;
+  for (let r = 0; r < rows; r++) {
+    const t = (r + 1) / rows, y = base - h + t * h, hw = w * t + 4, n = 2 + Math.round(t * 5), step = 2 * hw / n; let d = `M${(cx - hw).toFixed(1)} ${(y - 12).toFixed(1)}`;
+    for (let k = 0; k < n; k++) { const x0 = cx - hw + k * step; d += ` Q${(x0 + step * .1).toFixed(1)} ${(y + 4).toFixed(1)} ${(x0 + step * .5).toFixed(1)} ${(y + 2).toFixed(1)} Q${(x0 + step * .95).toFixed(1)} ${(y + 1).toFixed(1)} ${(x0 + step).toFixed(1)} ${(y - 12 + J(1)).toFixed(1)}`; }
+    out += P(d, c, 2.4);
+  }
+  return out + star(cx, base - h - 12, 11, RUST, 2.4);
+}
+function snow(x0, x1, y) { let out = ''; for (let i = 0; i < 9; i++) { const a = x0 + R() * (x1 - x0) * .4, b = a + 60 + R() * (x1 - x0) * .6, yy = y + R() * 26; out += P(`M${a.toFixed(1)} ${yy.toFixed(1)} Q${((a + b) / 2).toFixed(1)} ${(yy - 6 + J(4)).toFixed(1)} ${Math.min(b, x1).toFixed(1)} ${(yy + J(4)).toFixed(1)}`, '#fbfaf6', 7 + R() * 7, 'opacity=".9"'); } return out; }
+function dots(n, box, cols) { let o = ''; for (let i = 0; i < n; i++) o += `<circle class="fd" cx="${(box[0] + R() * box[2]).toFixed(1)}" cy="${(box[1] + R() * box[3]).toFixed(1)}" r="${(1.6 + R() * 1.6).toFixed(1)}" fill="${cols[i % cols.length]}"/>`; return o; }
+function gift(x, y, w, h, c) { return P(`M${x} ${y} L${x + w} ${y + J(1)} L${x + w + J(1)} ${y + h} L${x + J(1)} ${y + h} Z M${x + w / 2} ${y} L${x + w / 2 + J(1)} ${y + h} M${x + w / 2} ${y} q-9 -10 -12 -2 q4 4 12 2 q9 -10 12 -2 q-4 4 -12 2`, c, 2.2); }
+function scribbleCircle(cx, cy, r, c) { let d = ''; for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.283 * 1.15, rr = r + J(1.2); d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1); } let hatch = ''; if (c !== '#fbfaf6') { for (let k = 0; k < 9; k++) { const t = -1 + k / 4, y = cy + t * r * .8, hw = Math.sqrt(Math.max(0, 1 - t * t * .64)) * r * .8; hatch += `M${(cx - hw).toFixed(1)} ${(y + 3).toFixed(1)} L${(cx + hw).toFixed(1)} ${(y - 3).toFixed(1)} `; } } return (hatch ? P(hatch, c, 3.2) : '') + P(d, c === '#fbfaf6' ? '#9a9088' : c, 2.2); }
+function squiggle(x0, x1, y, c) { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += 14) d += ` q7 ${J(2) - 5} 14 0`; return P(d, c, 2); }
+const DOTC = [RUST, '#8a8580', GREEN, MUST];
+$('#svgCover').innerHTML = dots(16, [20, 245, 320, 160], DOTC) + snow(30, 330, 420) + spiralTree(56, 412, 96, 30, RUST) + hatchTree(136, 406, 140, 48, GREEN) + zigTree(220, 414, 84, 30, MUST) + loopTree(298, 412, 148, 40, PINE) + gift(170, 398, 24, 18, '#5b8fc2') + gift(250, 396, 22, 20, RUST);
+$('#svgLeft').innerHTML = dots(10, [30, 40, 300, 300], DOTC) +
+  P('M70 70 Q180 100 290 66', '#8a8580', 1.6) + `<circle class="fd" cx="180" cy="86" r="4" fill="${MUST}"/>` +
+  P('M150 92 L210 92 L212 128 L148 128 Z', '#9a9088', 2.4) + P('M152 102 L208 100 M152 114 L210 112', '#c9c2b8', 3) +
+  P('M152 128 L208 128 L210 230 Q214 270 250 268 Q282 268 280 296 Q276 322 240 320 L176 318 Q140 316 146 270 L150 128', RUST, 2.6) +
+  P('M162 150 L200 146 M158 176 L204 172 M160 202 L206 198 M164 228 L204 226 M176 262 L236 290 M190 252 L258 286', RUST, 4.5, 'opacity=".55"') +
+  star(105, 160, 12, MUST) + star(255, 190, 9, RUST) + P('M230 120 l0 14 M223 127 l14 0', GREEN, 2.2) + P('M95 230 l0 12 M89 236 l12 0', MUST, 2.2);
+$('#svgRight').innerHTML = dots(7, [14, 30, 40, 400], DOTC) + dots(7, [306, 30, 40, 400], DOTC) + star(180, 38, 10, MUST) +
+  squiggle(110, 250, 228, RUST) +
+  CONFIG.colors.map((_, i) => scribbleCircle(84 + i * 64, 287, 17, [TEAL, RUST, '#fbfaf6', BROWN][i])).join('') +
+  squiggle(110, 250, 346, GREEN) + gift(26, 372, 24, 20, RUST) + gift(310, 370, 22, 22, '#5b8fc2') + snow(40, 320, 464);
+
+/* ---------- 画线动画准备 ---------- */
+function prep(svg) { return [...svg.querySelectorAll('.dr')].map(p => { const L = p.getTotalLength() + 2; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; return [p, L]; }); }
+const drCover = prep($('#svgCover')), drLeft = prep($('#svgLeft')), drRight = prep($('#svgRight'));
+const fdAll = [...document.querySelectorAll('.fd')];
+function drawSet(set, k) { const n = set.length; set.forEach(([p, L], i) => { const s0 = i / n * .7, q = Math.max(0, Math.min(1, (k - s0) / .3)); p.style.strokeDashoffset = L * (1 - q); }); }
+
+/* ---------- 背景小圆点 ---------- */
+const BG = Array.from({ length: 26 }, () => ({ x: R(), y: R(), r: 2 + R() * 3, c: DOTC[(R() * 4) | 0], v: 6 + R() * 12, p: R() * 7 }));
+$('#dots').innerHTML = BG.map(b => `<div class="dot" style="width:${b.r * 2}px;height:${b.r * 2}px;background:${b.c};opacity:.55"></div>`).join('');
+const bgd = [...document.querySelectorAll('#dots .dot')];
+
+const txts = [...document.querySelectorAll('#inside .tx')];
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, eo = x => 1 - Math.pow(1 - x, 3), lerp = (a, b, k) => a + (b - a) * k;
+const cam = $('#cam'), cover = $('#cover'), hand = $('#hand'), rip = $('#ripple'), hint = $('#hint');
+let W, H; function size() { W = innerWidth; H = innerHeight; } addEventListener('resize', size); size();
+let openAt = null; const t0 = performance.now() / 1000;
+function layout(o, z) {
+  const s1 = Math.min(W * .78 / 360, H * .72 / 486), x1 = W / 2 - 180 * s1, wide = W / H > .95;
+  const sMid = Math.min(W * .94 / 720, H * .8 / 486);
+  let s2, x2; if (wide) { s2 = Math.min(W * .9 / 720, H * .86 / 486); x2 = W / 2; } else { s2 = Math.min(W * .92 / 360, H * .84 / 486); x2 = W / 2 - 180 * s2; }
+  let sc = lerp(s1, wide ? s2 : sMid, o), sx = lerp(x1, wide ? x2 : W / 2, o);
+  if (!wide) { sc = lerp(sc, s2, z); sx = lerp(sx, x2, z); }
+  return { sc, sx };
+}
+function render(now) {
+  requestAnimationFrame(render);
+  const t = now / 1000, lt = t - t0, a = openAt === null ? -1 : t - openAt;
+  drawSet(drCover, lt / 2.6);
+  const o = a < 0 ? 0 : io(cl(a / 1.6, 0, 1)), z = a < 0 ? 0 : io(cl((a - 1.4) / 1.4, 0, 1));
+  const { sc, sx } = layout(o, z), fy = Math.sin(t * 1.3) * 4 * (1 - z), top = H / 2 - 243 * sc + fy;
+  cam.style.transform = `translate(${sx}px,${top}px) scale(${sc})`;
+  cover.style.transform = `rotateY(${-178 * o}deg)`;
+  const ds = a < 0 ? 0 : (a - .6) / 2.4; drawSet(drLeft, ds); drawSet(drRight, ds);
+  const wide = W / H > .95, ts = a < 0 ? -9 : a - (wide ? 1.8 : 2.6);
+  txts.forEach(e => { const k = eo(cl((ts - (+e.dataset.k) * .42) / .7, 0, 1)); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 8}px)`; });
+  const idle = openAt === null, ready = cl((lt - 2.4) / .5, 0, 1);
+  const hx = sx + 210 * sc, hy = top + 330 * sc, bob = idle ? Math.max(0, Math.sin(t * 3)) ** 6 : 0;
+  hand.style.left = hx + 'px'; hand.style.top = hy + 'px'; hand.style.opacity = idle ? ready : 1 - cl(a / .4, 0, 1); hand.style.transform = `scale(${1 - bob * .14})`;
+  hint.style.top = (H / 2 + 243 * sc + 16) + 'px'; hint.style.opacity = idle ? ready * (.55 + .45 * Math.sin(t * 2.2)) : 0;
+  const rq = idle ? (t * 3 / Math.PI / 2 + .25) % 1 : cl(a / .6, 0, 1);
+  rip.style.left = hx + 'px'; rip.style.top = hy + 'px'; rip.style.opacity = idle ? ready * (bob > .05 ? .8 : 0) * (1 - rq) : (rq < 1 ? 1 - rq : 0); rip.style.transform = `scale(${1 + rq * 1.6})`;
+  if (a > 7.5) $('#replay').classList.add('on');
+  BG.forEach((b, i) => { bgd[i].style.transform = `translate(${b.x * W + Math.sin(t * .5 + b.p) * 10}px,${((b.y * (H + 20) + t * b.v) % (H + 20)) - 10}px)`; });
+}
+requestAnimationFrame(render);
+cover.addEventListener('click', () => { if (openAt !== null) return; openAt = performance.now() / 1000; startMusic(); chime(); cover.setAttribute('aria-label', '贺卡已打开'); });
+$('#replay').onclick = () => { openAt = null; $('#replay').classList.remove('on'); };
+
+/* ======================= 音乐播放（一般不用改） ======================= */
+let AC, bus, audioEl, musicOn = false;
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const MEL = [[67, 2], [72, 2], [72, 1], [74, 1], [72, 1], [71, 1], [69, 2], [69, 2], [69, 2], [74, 2], [74, 1], [76, 1], [74, 1], [72, 1], [71, 2], [67, 2], [67, 2], [76, 2], [76, 1], [77, 1], [76, 1], [74, 1], [72, 2], [69, 2], [67, 1], [67, 1], [69, 2], [74, 2], [71, 2], [72, 6]];
+const BASS = [48, 53, 50, 55, 52, 53, 55, 48], BEAT = .21;
+function bell(f, t, v, d) {
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain();
+  o.frequency.value = f; o2.frequency.value = f * 2.76; g2.gain.value = .15;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus); o.start(t); o2.start(t); o.stop(t + d + .05); o2.stop(t + d + .05);
+}
+let nt = 0, mi = 0, cb = 0;
+function sched() {
+  while (nt < AC.currentTime + .6) {
+    const [m, d] = MEL[mi];
+    bell(mf(m + 12), nt, .13, Math.max(1.2, d * BEAT * 2.4));
+    for (let k = cb; k < cb + d; k++) if (k % 6 === 0) { const bt = nt + (k - cb) * BEAT, r = BASS[(k / 6) % BASS.length]; bell(mf(r), bt, .08, 1.8); bell(mf(r + 7), bt + BEAT * 2, .035, 1.1); bell(mf(r + 12), bt + BEAT * 4, .035, 1.1); }
+    nt += d * BEAT; cb += d; mi++;
+    if (mi >= MEL.length) { mi = 0; cb = 0; nt += BEAT * 4; }
+  }
+}
+function startMusic() {
+  if (AC || audioEl) return;
+  try {
+    if (MUSIC_URL) {
+      audioEl = new Audio(MUSIC_URL); audioEl.loop = true; audioEl.volume = MUSIC_VOLUME; audioEl.play().catch(() => { });
+      AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = .7; bus.connect(AC.destination);
+    } else {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      bus = AC.createGain(); bus.gain.value = MUSIC_VOLUME;
+      const dl = AC.createDelay(), fb = AC.createGain(); dl.delayTime.value = .27; fb.gain.value = .3;
+      bus.connect(AC.destination); bus.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(AC.destination);
+      nt = AC.currentTime + .5; setInterval(sched, 150);
+    }
+    AC.resume(); musicOn = true; const m = $('#music'); m.style.display = 'block'; m.classList.add('on');
+  } catch (e) { }
+}
+function chime() { if (!AC || !musicOn) return; const t = AC.currentTime; [2093, 2637, 3136].forEach((f, i) => bell(f, t + i * .06, .06, 1.5)); }
+$('#music').onclick = () => {
+  musicOn = !musicOn; $('#music').classList.toggle('on', musicOn);
+  if (audioEl) musicOn ? audioEl.play().catch(() => { }) : audioEl.pause();
+  if (bus) bus.gain.value = musicOn ? (MUSIC_URL ? .7 : MUSIC_VOLUME) : 0;
+};
+}
+</script>
+</body>
+</html>
